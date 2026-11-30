@@ -66,7 +66,6 @@ plugins:
       minify_html: true
       htmlmin_opts:
         remove_comments: true
-  - ezlinks
   - progress
   - git-revision-date-localized:
       type: timeago
