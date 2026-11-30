@@ -1,11 +1,11 @@
-# Installation on OVHcloud provider
+# Installation on OVHcloud
 
-* Order a dedicated server on
+* Order a dedicated server on the
 [OVHcloud website](https://www.ovhcloud.com/fr/bare-metal/).
-It can be also an eco one
+An Eco server works too.
 
-* Install Proxmox using the OVHcloud manager
-or the [API](https://api.ovh.com/console/#/dedicated/server)
+* Install Proxmox from the OVHcloud Control Panel
+or through the [API](https://api.ovh.com/console/#/dedicated/server)
 
 [![Step 1](1.png){: style="width:400px"}](1.png)
 
@@ -13,15 +13,15 @@ or the [API](https://api.ovh.com/console/#/dedicated/server)
 
 [![Step 3](3.png){: style="width:400px"}](3.png)
 
-???+ warning classes
-    Don't forget to select your SSHKey !
+!!! warning
+    Don't forget to select your SSH key!
 
 [![Step 4](4.png){: style="width:400px"}](4.png)
 
-* Click on confirm
+* Click on **Confirm**
 
-Wait around 10 minutes to installation complete
-You will receive an email when it's done
+The installation takes around 10 minutes.
+You will receive an email when it's done.
 
-???+ success classes
-    **Your proxmox server is now installed !**
+!!! success
+    **Your Proxmox server is now installed!**

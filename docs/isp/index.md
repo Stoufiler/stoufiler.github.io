@@ -1,5 +1,5 @@
 # ISP
 
-## What does it means
+## What does it mean?
 
-ISP stands for Internet Service Provider
+ISP stands for Internet Service Provider.
