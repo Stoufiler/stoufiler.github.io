@@ -6,7 +6,6 @@ copyright: "Written with love by Stoufiler"
 repo_name: Stoufiler/stoufiler.github.io
 repo_url: https://github.com/Stoufiler/stoufiler.github.io
 
-
 theme:
   name: material
   include_search_page: false
