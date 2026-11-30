@@ -1,5 +1,33 @@
 # Step-by-Step Guide to Replacing Orange LIVEBOX with UDM PRO SE
 
+With Orange fiber (FTTH), the Livebox does two jobs: it terminates the fiber
+(it contains the ONT, the fiber modem) and it routes your network. This guide
+replaces it entirely with a UniFi Dream Machine Pro SE (UDM PRO SE).
+
+## How it works
+
+The fiber plugs into a **GPON SFP stick**, a tiny ONT that fits in the SFP+
+port of the UDM. For the Orange network to accept it, the stick must present
+the identity of your Livebox (serial number, hardware and software versions),
+and the UDM must authenticate like the Livebox does (VLAN 832, DHCP options).
+All these values are read from your own Livebox in STEP 7.
+
+```text
+Before: fiber ── Livebox (ONT + router) ── UDM PRO SE ── your network
+After:  fiber ── GPON stick in UDM PRO SE (SFP+ port) ── your network
+```
+
+## Before you start
+
+- **Internet only**: this guide covers Internet access. Orange TV and the
+  landline phone, which rely on the Livebox, are not covered.
+- **Keep the Livebox** connected and working until STEP 7: the values it
+  holds are required.
+- **Plan an Internet cut** of a few minutes during STEP 10.
+- **Keep the Livebox afterwards**: it is your way back if anything goes
+  wrong (see [Rollback](#rollback)), and Orange expects it back if you end
+  your contract.
+
 ## What do you need?
 
 - 1 [UDM PRO SE][udm-pro-se]{target=_blank}
@@ -23,7 +51,7 @@
 
 ## STEP 1: Create a configuration network
 
-On the UDM PRO SE :
+On the UDM PRO SE:
 
 - Create a new network named `CONF LEOX`
 - Uncheck **Auto-Scale Network**
@@ -43,7 +71,7 @@ On the UDM PRO SE :
 !!! warning
     The GPON must be plugged into a LAN port (port 11)
 
-On the UDM PRO SE :
+On the UDM PRO SE:
 
 - Set the port profile of the GPON port to the newly created
   network: `CONF LEOX`
@@ -62,7 +90,7 @@ On the UDM PRO SE :
 To communicate with the GPON,
 you need to be in the same subnet
 
-On the UDM PRO SE :
+On the UDM PRO SE:
 
 - Set the port profile of your computer's port to `CONF LEOX`
 - Apply changes
@@ -129,6 +157,10 @@ Password: leolabs_7
 You are now connected to the GPON.
 
 ## STEP 7: Get the required information from the Livebox
+
+!!! warning
+    Your computer must reach the Livebox (`192.168.1.1` by default) for this
+    step: the Livebox still has to be connected and powered on.
 
 I've written a small Go application that fetches
 this information directly from the Livebox.
@@ -256,6 +288,29 @@ You should get something like this:
 !!! warning
     If you get a private IP such as `172.16.152.14`, something is misconfigured.
     Check all the steps and try again.
+
+Once everything works, set the port profile of your computer back to its
+usual network, and delete the `CONF LEOX` network.
+
+## Troubleshooting
+
+- **`Operation State(O1)` or no light on the stick**: the fiber is not
+  received. Check that the green connector goes to the wall socket, the blue
+  one to the stick, and that the connectors are clean and fully inserted.
+- **Stuck in `O2`, `O3` or `O4`**: the Orange network refuses the stick.
+  Check the `GPON_SN`, `HW_HWVER` and `OMCI_SW_VER` values against STEP 7.
+- **`O5` but no IP on the UDM**: check VLAN `832`, the cloned MAC address
+  and the DHCP options (`60`, `77`, `90`) in the UDM settings.
+
+## Rollback
+
+To get back to the Livebox at any time:
+
+1. Unplug the fiber cable from the GPON stick and plug it back into the
+   Livebox (or its ONT).
+2. On the UDM PRO SE, switch the Internet connection back to the port
+   connected to the Livebox.
+3. Wait a few minutes for the Livebox to resynchronize.
 
 [udm-pro-se]: https://eu.store.ui.com/products/dream-machine-se
 [leox-gpon]: https://www.leolabs.pl/lxt-010s-h.html

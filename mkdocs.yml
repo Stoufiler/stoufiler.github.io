@@ -105,4 +105,5 @@ nav:
     - isp/index.md
     - Step-by-Step Guide to Replacing Orange LIVEBOX with UDM PRO SE: isp/bypass-livebox/index.md
   - Networking:
+    - networking/index.md
     - WireGuard over IPv6 with a UniFi Dream Machine: networking/wireguard-ipv6.md
