@@ -12,7 +12,8 @@ Tutorial inspired by [this one](https://3os.org/infrastructure/proxmox/gpu-passt
     vim /etc/kernel/cmdline
     ```
 
-    Append `quiet intel_iommu=on iommu=pt` to the line. You should get something like this:
+    Append `quiet intel_iommu=on iommu=pt` to the line.
+    You should get something like this:
 
     ```shell
     root@pve:~# cat /etc/kernel/cmdline
@@ -72,7 +73,8 @@ Tutorial inspired by [this one](https://3os.org/infrastructure/proxmox/gpu-passt
     ```
 
     !!! info
-        `pve-efiboot-tool` is the former name of `proxmox-boot-tool` and still works as an alias.
+        `pve-efiboot-tool` is the former name of `proxmox-boot-tool`
+        and still works as an alias.
 
 5. Reboot the host
 
@@ -84,7 +86,7 @@ Tutorial inspired by [this one](https://3os.org/infrastructure/proxmox/gpu-passt
 
     ```shell hl_lines="4"
     root@pve:~# dmesg | grep -e DMAR -e IOMMU
-    [    0.017850] ACPI: DMAR 0x0000000075516000 000088 (v02 INTEL  EDK2     00000002      01000013)
+    [    0.017850] ACPI: DMAR 0x0000000075516000 000088 (v02 INTEL  EDK2 ...)
     [    0.017883] ACPI: Reserving DMAR table memory at [mem 0x75516000-0x75516087]
     [    0.047825] DMAR: IOMMU enabled
     [    0.106238] DMAR: Host address width 39
