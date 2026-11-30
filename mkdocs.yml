@@ -1,10 +1,10 @@
 site_name: My Documentation
-site_url: https://stephangr.github.io/
+site_url: https://stoufiler.github.io/
 
-copyright: "Written with love by StephanGR"
+copyright: "Written with love by Stoufiler"
 
-repo_name: StephanGR/stephangr.github.io
-repo_url: https://github.com/stephangr/stephangr.github.io
+repo_name: Stoufiler/stoufiler.github.io
+repo_url: https://github.com/Stoufiler/stoufiler.github.io
 
 
 theme:
@@ -55,7 +55,7 @@ theme:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/stephangr
+      link: https://github.com/Stoufiler
 
 plugins:
   - search:
