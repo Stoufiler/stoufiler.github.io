@@ -3,14 +3,17 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
 permissions:
   contents: write
 jobs:
   linters:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-python@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: 3.x
       - run: pip install pre-commit
@@ -19,13 +22,20 @@ jobs:
     needs: linters
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-python@v4
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0  # full history for git-revision-date and git-authors
+      - uses: actions/setup-python@v6
         with:
           python-version: 3.11.x
-      - uses: actions/cache@v2
+      - uses: actions/cache@v4
         with:
           key: ${{ github.ref }}
           path: .cache
       - run: pip install -r requirements.txt
-      - run: mkdocs gh-deploy --force
+      - name: Build (pull request)
+        if: github.event_name == 'pull_request'
+        run: mkdocs build
+      - name: Deploy (main)
+        if: github.event_name == 'push'
+        run: mkdocs gh-deploy --force
