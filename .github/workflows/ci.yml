@@ -32,6 +32,8 @@ jobs:
         with:
           key: ${{ github.ref }}
           path: .cache
+      - name: Install Cairo (social cards plugin)
+        run: sudo apt-get update && sudo apt-get install -y libcairo2-dev libfreetype6-dev libffi-dev libjpeg-dev libpng-dev libz-dev
       - run: pip install -r requirements.txt
       - name: Build (pull request)
         if: github.event_name == 'pull_request'
