@@ -1,5 +1,5 @@
 # Home
 
-## Welcome on my documentation
+## Welcome to my documentation
 
-I'm glad to see you here !
+I'm glad to see you here!

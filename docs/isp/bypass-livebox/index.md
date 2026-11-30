@@ -1,109 +1,111 @@
-# How to replace Orange LIVEBOX by UDM PRO SE ?
+# Step-by-Step Guide to Replacing Orange LIVEBOX with UDM PRO SE
 
-## What do you need ?
+## What do you need?
 
-- 1 [UDM PRO SE](https://eu.store.ui.com/products/dream-machine-se){target=_blank}
-- 1 [LEOX GPON STICK LXT-010S-H](https://www.leolabs.pl/lxt-010s-h.html){target=_blank}
+- 1 [UDM PRO SE][udm-pro-se]{target=_blank}
+- 1 [LEOX GPON STICK LXT-010S-H][leox-gpon]{target=_blank}
 - 1 [SC-APC / SC-UPC Cable](https://amzn.to/3lh8xCA){target=_blank}
 
 !!! info
-    You can order the GPON by [sending a mail](mailto:sales@leolabs.pl), or on
-    [Contact page](https://www.leolabs.pl/contact.html){target=_blank},
-    Price is 70 USD netto/piece (for purchase as an individual, there is
-    +23% VAT) delivery. It makes arount 90 EUR (for individual), depends on
-    the USD course and delivery destination.
+    You can order the GPON by [sending an email](mailto:sales@leolabs.pl) or
+    through the [contact page](https://www.leolabs.pl/contact.html){target=_blank}.
+    The price is 70 USD net per piece, plus 23% VAT for individuals,
+    plus delivery.
+    It comes to around 90 EUR for an individual, depending on the exchange rate
+    and the delivery destination.
 
 !!! warning
-    Be sure to take an SC-APC / SC-UPC Cable (Green / Blue).
+    Make sure to get an SC-APC / SC-UPC cable (green / blue).
 
-    SC-UPC (Blue) will be plugged into the GPON
+    SC-UPC (blue) is plugged into the GPON
 
-    SC-APC (Green) will be plugged into your socket in your house/appartment
+    SC-APC (green) is plugged into the fiber wall socket in your house/apartment
 
-## STEP 1 : Create configuration network
+## STEP 1: Create a configuration network
 
 On the UDM PRO SE :
 
-- Create a new network named : `CONF LEOX`
-- Uncheck Auto-Scale Network
-- Set Host Address to : `192.168.100.2`
-- Set Netmask to `29` to allow 5 IPs
-- Set DHCP Mode to : `DHCP Server`
-- Set DHCP Rans to :
-  - Start : `192.168.100.2`
-  - Stop : `192.168.100.6`
+- Create a new network named `CONF LEOX`
+- Uncheck **Auto-Scale Network**
+- Set **Host Address** to `192.168.100.2`
+- Set **Netmask** to `29` (5 usable IPs)
+- Set **DHCP Mode** to `DHCP Server`
+- Set **DHCP Range** to:
+  - Start: `192.168.100.2`
+  - Stop: `192.168.100.6`
 
 <figure markdown>
   [![Step 1](screenshots/network-configuration.png){: style="width:400px"}](screenshots/network-configuration.png)
 </figure>
 
-## STEP 2 : Connect the GPON Adapter for configuration
+## STEP 2: Connect the GPON adapter for configuration
 
 !!! warning
-    GPON should be plugged into LAN port (PORT 11)
+    The GPON must be plugged into a LAN port (port 11)
 
 On the UDM PRO SE :
 
-- Set Port Profile of GPON to network freshly created : `CONF LEOX`
+- Set the port profile of the GPON port to the newly created
+  network: `CONF LEOX`
 - Apply changes
 
 <figure markdown>
 [![Step 2](screenshots/port-emplacement.png){: style="width:400px"}](screenshots/port-emplacement.png)
 </figure>
 
-## STEP 3 : Allow your computer to access GPON configuration
+## STEP 3: Allow your computer to access the GPON configuration
 
 !!! info inline end
-    Because we add a DHCP Server on this network, your computer will
-    automatically receive an IP Address on the same subnet as GPON
+    Because this network has a DHCP server, your computer will
+    automatically receive an IP address in the same subnet as the GPON
 
-In order to be able to communicate with GPON,
-you need to be on the same subnet as GPON
+To communicate with the GPON,
+you need to be in the same subnet
 
 On the UDM PRO SE :
 
-- Set Port Profile of your computer to `CONF LEOX` port
+- Set the port profile of your computer's port to `CONF LEOX`
 - Apply changes
 
 <figure markdown>
 [![Step 3](screenshots/computer-vlan-gpon.png){: style="width:400px"}](screenshots/computer-vlan-gpon.png)
 </figure>
 
-## STEP 4 : Upgrade GPON to latest version
+## STEP 4: Upgrade the GPON to the latest version
 
 - Go to [http://192.168.100.1/upgrade.asp](http://192.168.100.1/upgrade.asp)
-- Fill the basic authentication with these values :
+- Log in with these credentials:
 
-  - **Username :** `leox`
-  - **Password :** `leolabs_7`
+  - **Username:** `leox`
+  - **Password:** `leolabs_7`
 
 - [Download the firmware](firmware/V3.3.4L4rc5)
-- Select the firmware on your laptop
-- Click on `Upgrade` button
-- Confirm you want to upgrade
+- Select the firmware file on your computer
+- Click on the `Upgrade` button
+- Confirm the upgrade
 
 <figure markdown>
 [![Step 4](screenshots/upgrade-gpon.png){: style="width:400px"}](screenshots/upgrade-gpon.png)
 </figure>
 
 !!! info inline end
-    Today, there is no changelog page on Leolabs website,
-    but they had in mind to prepare one.
+    There is currently no changelog page on the Leolabs website,
+    but they plan to publish one.
 
-## STEP 5 : Verify that version is latest one
+## STEP 5: Verify the firmware version
 
-Once you upgrade to latest version, you should verify that
+Once the upgrade is done, check the version:
 
 - Go to [http://192.168.100.1/status.asp](http://192.168.100.1/status.asp)
-- Firmware version should be : `V3.3.4L4rc5`
+- The firmware version should be `V3.3.4L4rc5`
 
 <figure markdown>
 [![Step 5](screenshots/check-version.png){: style="width:400px"}](screenshots/check-version.png)
 </figure>
 
-## STEP 6 : Connect to GPON via telnet
+## STEP 6: Connect to the GPON via telnet
 
-On the UDM PRO SE
+On the UDM PRO SE:
 
 - Install telnet package
 
@@ -112,7 +114,7 @@ apt update
 apt install telnet
 ```
 
-- Initiate a telnet connection to GPON
+- Open a telnet connection to the GPON
 
 ```bash
 telnet 192.168.100.1
@@ -124,18 +126,18 @@ Password: leolabs_7
 #
 ```
 
-You are now connected into the GPON
+You are now connected to the GPON.
 
-## STEP 7 : Get informations from Livebox
+## STEP 7: Get the required information from the Livebox
 
-I've made a little application written in
-GO to fetch directly informations from Livebox
+I've written a small Go application that fetches
+this information directly from the Livebox.
 
 - Download the app : [GOBOX](https://github.com/StephanGR/gobox)
-- Execute it
-- Fill IP, Username and Password
+- Run it
+- Enter the Livebox IP, username and password
 
-You should have something like that :
+You should get something like this:
 
 ```bash
 > ./gobox
@@ -166,24 +168,24 @@ DHCP CoS          : 6
 =========================================
 ```
 
-## STEP 8 : Configure the GPON
+## STEP 8: Configure the GPON
 
 - Go back to GPON configuration
-- Copy / Paste all `LEOX GPON COMMAND` fetched on STEP 7
-- Verify GPON state
+- Copy/paste all the `LEOX GPON COMMAND` lines from STEP 7
+- Check the GPON state
 
 ```bash
 > diag gpon get onu-state
-# IT SHOULD RETURN 05
+# IT SHOULD RETURN O5
 gpon get onu-state
 ONU state: Operation State(O5)
 ```
 
 !!! info
-    - If you have `Operation State(01)` please check your cable
-    - If you have `Operation State(05)` it seems to be OK we can continue
+    - If you get `Operation State(O1)`, check your cable
+    - If you get `Operation State(O5)`, everything is fine and you can continue
 
-Now it's time to find the `OltVendorId`
+Now find the `OltVendorId`:
 
 ```bash
 > omcicli mib get 131
@@ -201,12 +203,11 @@ ToDInfo:
 =================================
 ```
 
-You should have something in `OltVendorId`,
-if you have nothing please check previous steps.
+`OltVendorId` should not be empty.
+If it is, check the previous steps.
 
-Ok so now my `OltVendorId` is `ALCL` which is Alcatel
-
-Tell the GPON that `OMCC_VER` is `128`
+Here, the `OltVendorId` is `ALCL` (Alcatel), so set `OMCC_VER` to `128`
+(see the table below for other vendors):
 
 ```bash
 flash set OMCC_VER 128
@@ -219,39 +220,42 @@ flash set OMCC_VER 128
 
 !!! success "GPON Configuration is done"
 
-## STEP 9 : Configure the UDM PRO SE
+## STEP 9: Configure the UDM PRO SE
 
-!!! info "Be sure to running `Unifi Network` version >= 7.4.145"
+!!! info "Make sure you are running `UniFi Network` version 7.4.145 or later"
 
 - Go to UDM PRO SE -> Network -> Settings -> Internet
-- Select second internet source
+- Select the second internet source
 
 <figure markdown>
   [![Step 9.1](screenshots/9.1.png){: style="width:400px"}](screenshots/9.1.png)
 </figure>
 
-!!! warning "Fill everything returned by STEP 7"
+!!! warning "Fill in everything returned by STEP 7"
 
-Apply your changes
+Apply your changes.
 
-You should optain something like this :
+You should get something like this:
 
 <figure markdown>
   [![Step 9.2](screenshots/9.2.png){: style="width:400px"}](screenshots/9.2.png)
 </figure>
 
-## STEP 10 : Test in production
+## STEP 10: Test in production
 
 - Move the GPON from port `11` to port `10`
 - Wait a bit
-- You should see an IP address on Network -> Settings -> Internet :
+- You should see a public IP address in Network -> Settings -> Internet:
 
 <figure markdown>
   [![Step 10](screenshots/10.png){: style="width:400px"}](screenshots/10.png)
 </figure>
 
-!!! success "You are now connected to internet without using Orange Livebox anymore"
+!!! success "You are now connected to the Internet without the Orange Livebox"
 
-!!! Warning
-    If you have a private IP like `172.16.152.14` there is a misconfiguration.
-    Check all steps and try again
+!!! warning
+    If you get a private IP such as `172.16.152.14`, something is misconfigured.
+    Check all the steps and try again.
+
+[udm-pro-se]: https://eu.store.ui.com/products/dream-machine-se
+[leox-gpon]: https://www.leolabs.pl/lxt-010s-h.html

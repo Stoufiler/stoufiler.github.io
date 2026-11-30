@@ -1,21 +1,26 @@
-# Stream distant camera using Go2RTC and WireGuard
+# Stream a remote camera using Go2RTC and WireGuard
 
 ## Project Overview
 
 ### Introduction
 
-The aim of this project is to enable real-time streaming of a remote outdoor camera, viewable on an iPhone within the Home app.
+The aim of this project is to enable real-time streaming of a remote outdoor
+camera, viewable on an iPhone within the Home app.
 
-The solution was developed through discussions with colleagues and insights from Reddit, leading to the selection of specific tools.
+The solution was developed through discussions with colleagues and insights from
+Reddit, leading to the selection of specific tools.
 
 ### Approach
 
 This setup involves two sites:
 
-- **Site A (Remote Location):** Includes a Hikvision Camera and a Raspberry Pi 3.
-- **Site B (Home):** Consists of an Ubuntu 22.04 VM with Docker and Home Assistant VM hosted on Proxmox server.
+- **Site A (Remote Location):** Includes a Hikvision camera and a
+  Raspberry Pi 3.
+- **Site B (Home):** Consists of an Ubuntu 22.04 VM running Docker and a Home
+  Assistant VM, both hosted on a Proxmox server.
 
-The connection between these sites will be established through a VPN, for which Wireguard is the chosen solution.
+The connection between these sites will be established through a VPN, for which
+WireGuard is the chosen solution.
 
 ### System Architecture
 
@@ -30,15 +35,20 @@ The connection between these sites will be established through a VPN, for which 
     - Follow the provided documentation for a smooth installation.
 
 2. **WireGuard Server Configuration:**
-    - The configuration file (`/etc/wireguard/wg0.conf`) should be set up as follows:
+    - The configuration file (`/etc/wireguard/wg0.conf`) should be set up as
+      follows:
 
     ```title="/etc/wireguard/wg0.conf"
     [Interface]
     Address = 10.83.153.1/24
     MTU = 1480
     SaveConfig = true
-    PostUp = iptables -A FORWARD -i %i -j ACCEPT; iptables -A FORWARD -o %i -j ACCEPT; iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
-    PostDown = iptables -D FORWARD -i %i -j ACCEPT; iptables -D FORWARD -o %i -j ACCEPT; iptables -t nat -D POSTROUTING -o eth0 -j MASQUERADE
+    PostUp = iptables -A FORWARD -i %i -j ACCEPT
+    PostUp = iptables -A FORWARD -o %i -j ACCEPT
+    PostUp = iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
+    PostDown = iptables -D FORWARD -i %i -j ACCEPT
+    PostDown = iptables -D FORWARD -o %i -j ACCEPT
+    PostDown = iptables -t nat -D POSTROUTING -o eth0 -j MASQUERADE
     ListenPort = 51879
     PrivateKey = XXX
 
@@ -50,17 +60,17 @@ The connection between these sites will be established through a VPN, for which 
 
 !!! warning
 
-    Before updating your wireguard configuration ensure that server is stopped
-    `wg-quick down wg0`
+    Before editing your WireGuard configuration, stop the interface with
+    `wg-quick down wg0`: with `SaveConfig = true`, any change made while it
+    is running is overwritten when it stops.
 
 ### Setting Up Site B
 
 1. **Deploy Docker-Compose Stack:**
-    - The stack includes Wireguard, Go2RTC, and Autoheal containers.
+    - The stack includes WireGuard, Go2RTC, and Autoheal containers.
     - The `docker-compose.yml` file should be configured as shown:
 
     ```yaml title="docker-compose.yml"
-    version: "3"
     services:
         wireguard:
           image: linuxserver/wireguard
@@ -118,7 +128,9 @@ The connection between these sites will be established through a VPN, for which 
     ```
 
 2. **WireGuard Client Configuration:**
-    - Configure the tunnel to facilitate communication between Frigate and the camera through Wireguard.
+    - Configure the tunnel so that Go2RTC can reach the camera through
+      WireGuard: RTSP traffic (port 554) sent to the `wireguard` container is
+      forwarded to the camera.
     - Example `wg0.conf`:
 
     ``` title="wg0.conf"
@@ -144,17 +156,18 @@ The connection between these sites will be established through a VPN, for which 
 
     !!! info
 
-        I've set MTU value to 1480 because distant connection is slow (~ 8 mbps)
-
+        I've set the MTU to 1480 because the remote connection is slow
+        (~8 Mbps).
 
 3. **Deploy the Stack:**
-    - Run `docker compose up -d` in the directory containing `docker-compose.yml`.
+    - Run `docker compose up -d` in the directory containing
+      `docker-compose.yml`.
 
-4. **Configure GO2RTC on Ubuntu VM:**
+4. **Configure Go2RTC on the Ubuntu VM:**
     - Access the Go2RTC configuration page (`http://serverip:1984`).
-    - Click on `Config` tab and write something like this :
+    - Click on the `Config` tab and write something like this:
 
-    ```yaml title="GO2RTC Configuration"
+    ```yaml title="Go2RTC configuration"
     log:
       rtsp: info
 
@@ -169,21 +182,30 @@ The connection between these sites will be established through a VPN, for which 
     ```
 
 5. **Integrating with Home Assistant:**
-    - Ensure the go2rtc addon is installed: [![](https://my.home-assistant.io/badges/supervisor_addon.svg)](https://my.home-assistant.io/redirect/supervisor_addon/?addon=a889bffc_go2rtc&repository_url=https%3A%2F%2Fgithub.com%2FAlexxIT%2Fhassio-addons)
-    - Go to the go2rtc config and write something like this:
+    - Ensure the go2rtc add-on is installed:
+      [![Open add-on](https://my.home-assistant.io/badges/supervisor_addon.svg)][go2rtc-addon]
+    - Go to the go2rtc add-on config and write something like this (replace
+      `192.168.0.203` with the IP of the Ubuntu VM):
+
     ```yaml
     streams:
-      mystream: rtsp://admin:pass@192.168.0.203:8554/mamie
+      mystream: rtsp://admin:pass@192.168.0.203:8554/mystream
 
     homekit:
-      mamie:
+      mystream:
         pin: 12345678
         name: MY CAMERA
         device_id: my_camera_1
         device_private: my_camera_1
     ```
-    - Now add the camera to the HomeKit Bridge configuration: [![HomeKit Integration.](https://my.home-assistant.io/badges/integration.svg)](https://my.home-assistant.io/redirect/integration/?domain=homekit)
+
+    - Now add the camera to the HomeKit Bridge configuration:
+      [![HomeKit Integration](https://my.home-assistant.io/badges/integration.svg)][homekit-integration]
 
 ## Conclusion
 
-With these steps, you should be able to stream your remote camera in real-time and view it in your Home app.
+With these steps, you should be able to stream your remote camera in real-time
+and view it in your Home app.
+
+[go2rtc-addon]: https://my.home-assistant.io/redirect/supervisor_addon/?addon=a889bffc_go2rtc&repository_url=https%3A%2F%2Fgithub.com%2FAlexxIT%2Fhassio-addons
+[homekit-integration]: https://my.home-assistant.io/redirect/integration/?domain=homekit
