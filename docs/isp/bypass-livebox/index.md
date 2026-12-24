@@ -23,7 +23,8 @@ After:  fiber ── GPON stick in UDM PRO SE (SFP+ port) ── your network
   landline phone, which rely on the Livebox, are not covered.
 - **Keep the Livebox** connected and working until STEP 7: the values it
   holds are required.
-- **Plan an Internet cut** of a few minutes during STEP 10.
+- **Plan an Internet cut** from STEP 8, when the fiber leaves the Livebox,
+  to STEP 10.
 - **Keep the Livebox afterwards**: it is your way back if anything goes
   wrong (see [Rollback](#rollback)), and Orange expects it back if you end
   your contract.
@@ -162,48 +163,51 @@ You are now connected to the GPON.
     Your computer must reach the Livebox (`192.168.1.1` by default) for this
     step: the Livebox still has to be connected and powered on.
 
-I've written a small Go application that fetches
-this information directly from the Livebox.
+I've written a small application, [GO-BOX][go-box]{target=_blank}, that reads
+this information from the Livebox. It never changes anything in it.
 
-- Download the app : [GOBOX](https://github.com/StephanGR/gobox)
-- Run it
-- Enter the Livebox IP, username and password
+- [Download GO-BOX][go-box-release]{target=_blank} for your computer and
+  extract it
+- Open a terminal in the folder that contains GO-BOX and run it:
+
+  - Mac / Linux: `./GO-BOX livebox`
+  - Windows: `.\GO-BOX.exe livebox`
+
+- Type the password of the administration page of the Livebox (nothing appears
+  while you type, this is normal)
 
 You should get something like this:
 
-```bash
-> ./gobox
-Livebox IP : 192.168.1.1
-Username : admin
-Password :
-✅ Successfully connected to Livebox ! ✅
+```text
+✅ Connected to Livebox 5
 
-===========LEOX GPON COMMAND=============
-flash set GPON_PLOAM_PASSWD DEFAULT012
-flash set OMCI_TM_OPT 0
-flash set OMCI_OLT_MODE 1
+===== 1. Configure the GPON stick =====
+Connect to the stick (telnet 192.168.100.1) and paste these lines:
+
 flash set GPON_SN XXXXXXXXXXXX
 flash set PON_VENDOR_ID SMBS
-flash set HW_HWVER XXXXXXXXXXXX
-flash set OMCI_SW_VER1 XXXXXXXXXXXXX
-flash set OMCI_SW_VER2 XXXXXXXXXXXXX
-=========================================
 
-==========UDM PRO SE SETTINGS============
-NAME              : LEOX GPON
-VLAN ID           : 832
-MAC Address Clone : XX:XX:XX:XX:XX:XX
-DHCP OPTION 60    : sagem
-DHCP OPTION 77    : FSVDSL_livebox.Internet.softathome.Livebox5
-DHCP OPTION 90    : 00:00:00:00:00:00:00:00:00:00:00:1a:09:00:00:05:58:01:03:41:01:0D:66:74:69:2F:67:66:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX
-DHCP CoS          : 6
-=========================================
+===== 2. Identify the equipment of Orange (OLT) =====
+Move the fiber from the box to the stick and wait a minute.
+Then run this on the stick:
+
+omcicli mib get 131
+
+Which OltVendorId does it display? (ALCL, HWTC... or Enter if you do not know):
 ```
+
+GO-BOX now waits for the `OltVendorId`: keep this window open, you will find
+the answer in STEP 8.
+
+!!! info
+    If your Livebox has another address, add it:
+    `./GO-BOX --ip 192.168.1.254 livebox`
 
 ## STEP 8: Configure the GPON
 
-- Go back to GPON configuration
-- Copy/paste all the `LEOX GPON COMMAND` lines from STEP 7
+- Go back to the GPON configuration (STEP 6)
+- Copy/paste the `flash set` lines of the first part of STEP 7
+- Move the fiber from the Livebox to the GPON and wait a minute
 - Check the GPON state
 
 ```bash
@@ -238,12 +242,21 @@ ToDInfo:
 `OltVendorId` should not be empty.
 If it is, check the previous steps.
 
-Here, the `OltVendorId` is `ALCL` (Alcatel), so set `OMCC_VER` to `128`
-(see the table below for other vendors):
+Here, the `OltVendorId` is `ALCL` (Alcatel). Type it in the GO-BOX window: it
+gives you the last lines to paste on the GPON.
 
-```bash
+```text
+Paste this on the stick:
+
 flash set OMCC_VER 128
+flash set HW_HWVER XXXXXXXXXXXX
+flash set OMCI_SW_VER1 XXXXXXXXXXXXX
+flash set OMCI_SW_VER2 XXXXXXXXXXXXX
+flash set OMCI_TM_OPT 0
+flash set OMCI_OLT_MODE 1
 ```
+
+`OMCC_VER` depends on the vendor:
 
 | OltVendorID  | OMCC_VER  |
 |:-----------: |:--------: |
@@ -255,15 +268,49 @@ flash set OMCC_VER 128
 ## STEP 9: Configure the UDM PRO SE
 
 !!! info "Make sure you are running `UniFi Network` version 7.4.145 or later"
+    The screenshots come from version 7.4.145. Version 11.1 has the same
+    settings, grouped under **IPv4 Configuration** and **IPv6 Configuration**.
 
 - Go to UDM PRO SE -> Network -> Settings -> Internet
 - Select the second internet source
+- Set **Port** to `Port 10 (SFP+)`, where the GPON goes in STEP 10
+- Set **Advanced** to `Manual`
 
 <figure markdown>
   [![Step 9.1](screenshots/9.1.png){: style="width:400px"}](screenshots/9.1.png)
 </figure>
 
-!!! warning "Fill in everything returned by STEP 7"
+!!! warning "Fill in everything returned by the third part of GO-BOX"
+
+```text
+===== 3. Configure the UDM PRO SE =====
+In UniFi Network, open Settings > Internet and choose the connection of the stick.
+Set Advanced to Manual, then copy these values:
+
+Name                   : LEOX GPON
+VLAN ID                : 832
+MAC Address Clone      : XX:XX:XX:XX:XX:XX
+IPv4 Connection        : DHCP
+DHCP Client Option 60  : sagem
+DHCP Client Option 77  : FSVDSL_livebox.Internet.softathome.Livebox5
+DHCP Client Option 90  : 00:00:00:00:00:00:00:00:00:00:00:1a:09:00:00:05:58:01:03:41:01:0D:XX:XX:XX:XX...
+DHCP CoS               : 6
+```
+
+GO-BOX also displays IPv6 settings: leave them for STEP 11.
+
+??? info "UniFi is in French? Here are the names in version 11.1"
+
+    | GO-BOX | UniFi in French |
+    | ------ | --------------- |
+    | Name | Nom |
+    | VLAN ID | ID de VLAN |
+    | Advanced: Manual | Avancé : Manuel |
+    | MAC Address Clone | Clonage d'adresse MAC |
+    | IPv4 Connection | Configuration IPv4, Connexion |
+    | DHCP Client Option | Options du client DHCP |
+    | DHCP CoS | DHCP CoS |
+    | IPv6 Connection | Configuration IPv6, Connexion |
 
 Apply your changes.
 
@@ -292,6 +339,42 @@ You should get something like this:
 Once everything works, set the port profile of your computer back to its
 usual network, and delete the `CONF LEOX` network.
 
+## STEP 11 (optional): Enable IPv6
+
+!!! info "This step requires UniFi OS 4.4 or later"
+    Older versions cannot send the DHCPv6 options that Orange expects.
+
+First make sure that the IPv4 connection of STEP 10 works. Then go back to
+Network -> Settings -> Internet, select the `LEOX GPON` connection, and copy the
+last values given by GO-BOX in **IPv6 Configuration**:
+
+```text
+IPv6 Connection        : DHCPv6
+DHCP Client Option 1   : 00:03:00:01:XX:XX:XX:XX:XX:XX
+DHCP Client Option 11  : 00000000000000000000001a0900000558010341010DXXXXXXXX...
+DHCP Client Option 15  : FSVDSL_livebox.Internet.softathome.Livebox5
+DHCP Client Option 16  : 0000040E0005736167656D
+DHCPv6 CoS             : 6
+Prefix Delegation Size : 56
+```
+
+These options have the same content as the ones of IPv4, but another format: do
+not copy the IPv4 values instead.
+
+Then give IPv6 to your devices, in Network -> Settings -> Networks -> your
+network -> IPv6:
+
+- Set **Interface Type** to `Prefix Delegation`
+- Set **Prefix Delegation Interface** to the `LEOX GPON` connection
+- Keep **Router Advertisement (RA)** enabled
+
+!!! success
+    Check from a computer on this network: <https://test-ipv6.com> should
+    report an IPv6 address.
+
+Thanks to [dhcpv6-mod][dhcpv6-mod]{target=_blank}, which documented these
+settings.
+
 ## Troubleshooting
 
 - **`Operation State(O1)` or no light on the stick**: the fiber is not
@@ -301,6 +384,13 @@ usual network, and delete the `CONF LEOX` network.
   Check the `GPON_SN`, `HW_HWVER` and `OMCI_SW_VER` values against STEP 7.
 - **`O5` but no IP on the UDM**: check VLAN `832`, the cloned MAC address
   and the DHCP options (`60`, `77`, `90`) in the UDM settings.
+- **DHCP option `77` starts with `2` or `+`**: remove this character, the
+  value must start with `FSVDSL` in UniFi. It is the length of the text: GO-BOX
+  displayed the `2` by mistake before version 0.2.0, and the guides for other
+  routers often include the `+`.
+- **GO-BOX displays an error**: run `./GO-BOX --debug`. It prepares a report
+  without your personal data, that you can paste in an
+  [issue][go-box-issue]{target=_blank}.
 
 ## Rollback
 
@@ -314,3 +404,7 @@ To get back to the Livebox at any time:
 
 [udm-pro-se]: https://eu.store.ui.com/products/dream-machine-se
 [leox-gpon]: https://www.leolabs.pl/lxt-010s-h.html
+[go-box]: https://github.com/Stoufiler/GO-BOX
+[go-box-release]: https://github.com/Stoufiler/GO-BOX/releases/latest
+[go-box-issue]: https://github.com/Stoufiler/GO-BOX/issues/new/choose
+[dhcpv6-mod]: https://github.com/fgero/dhcpv6-mod
