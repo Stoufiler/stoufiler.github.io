@@ -33,7 +33,8 @@ After:  fiber ── GPON stick in UDM PRO SE (SFP+ port) ── your network
 
 - 1 [UDM PRO SE][udm-pro-se]{target=_blank}
 - 1 [LEOX GPON STICK LXT-010S-H][leox-gpon]{target=_blank}
-- 1 [SC-APC / SC-UPC Cable](https://amzn.to/3lh8xCA){target=_blank}
+- 1 fiber cable that matches your stick: [SC-APC / SC-UPC](https://amzn.to/3lh8xCA){target=_blank}
+  or SC-APC / SC-APC (see below)
 
 !!! info
     You can order the GPON by [sending an email](mailto:sales@leolabs.pl) or
@@ -43,12 +44,14 @@ After:  fiber ── GPON stick in UDM PRO SE (SFP+ port) ── your network
     It comes to around 90 EUR for an individual, depending on the exchange rate
     and the delivery destination.
 
-!!! warning
-    Make sure to get an SC-APC / SC-UPC cable (green / blue).
+!!! warning "The color of the socket of your GPON decides the cable"
+    The fiber wall socket in your house/apartment is always green (SC-APC).
+    LEOX sells the GPON with a blue or a green socket, so look at yours:
 
-    SC-UPC (blue) is plugged into the GPON
+    - **blue socket** (SC-UPC): SC-APC / SC-UPC cable (green / blue)
+    - **green socket** (SC-APC): SC-APC / SC-APC cable (green / green)
 
-    SC-APC (green) is plugged into the fiber wall socket in your house/apartment
+    A plug of the other color fits, but the light does not pass.
 
 ## STEP 1: Create a configuration network
 
@@ -239,8 +242,10 @@ ToDInfo:
 =================================
 ```
 
-`OltVendorId` should not be empty.
-If it is, check the previous steps.
+If `OltVendorId` is empty although the state is `O5`, press Enter in the GO-BOX
+window and paste all the lines that it gives, including the ones after "Only if
+the connection does not work at the end". Then type `reboot` on the GPON, wait
+90 seconds and check again. It can stay empty on a connection that works.
 
 Here, the `OltVendorId` is `ALCL` (Alcatel). Type it in the GO-BOX window: it
 gives you the last lines to paste on the GPON.
@@ -378,8 +383,8 @@ settings.
 ## Troubleshooting
 
 - **`Operation State(O1)` or no light on the stick**: the fiber is not
-  received. Check that the green connector goes to the wall socket, the blue
-  one to the stick, and that the connectors are clean and fully inserted.
+  received. Check that each connector has the color of its socket, on the wall
+  and on the stick, and that the connectors are clean and fully inserted.
 - **Stuck in `O2`, `O3` or `O4`**: the Orange network refuses the stick.
   Check the `GPON_SN`, `HW_HWVER` and `OMCI_SW_VER` values against STEP 7.
 - **`O5` but no IP on the UDM**: check VLAN `832`, the cloned MAC address
