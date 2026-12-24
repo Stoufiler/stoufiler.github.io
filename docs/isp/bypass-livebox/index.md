@@ -65,6 +65,9 @@ On the UDM PRO SE:
 - Set **DHCP Range** to:
   - Start: `192.168.100.2`
   - Stop: `192.168.100.6`
+- Keep **Allow Internet Access** checked, if your version has it: your computer
+  must also reach the Livebox from this network
+- Check that the network is not paused
 
 <figure markdown>
   [![Step 1](screenshots/network-configuration.png){: style="width:400px"}](screenshots/network-configuration.png)
@@ -115,6 +118,12 @@ On the UDM PRO SE:
 - Select the firmware file on your computer
 - Click on the `Upgrade` button
 - Confirm the upgrade
+- Do not unplug anything for 5 minutes
+
+!!! warning "If you have already configured the GPON"
+    The upgrade only starts if the **HW version** of the GPON is `LXT-010S-H`. In
+    [omci_info.asp](http://192.168.100.1/omci_info.asp), write down the current
+    value, replace it with `LXT-010S-H`, upgrade, then put the first value back.
 
 <figure markdown>
 [![Step 4](screenshots/upgrade-gpon.png){: style="width:400px"}](screenshots/upgrade-gpon.png)
@@ -134,6 +143,15 @@ Once the upgrade is done, check the version:
 <figure markdown>
 [![Step 5](screenshots/check-version.png){: style="width:400px"}](screenshots/check-version.png)
 </figure>
+
+!!! tip "GO-BOX can do STEP 6 and STEP 8 for you"
+    From version 0.5.0, run `GO-BOX livebox` (STEP 7) and answer `y` when it
+    offers to configure the stick. It shows each change before it writes, gives
+    you the settings of STEP 9 while the Internet still works, tells you when to
+    move the fiber, and waits until Orange accepts the GPON.
+
+    `GO-BOX stick` tells at any time if Orange accepts the GPON, without
+    changing anything.
 
 ## STEP 6: Connect to the GPON via telnet
 
@@ -158,7 +176,9 @@ Password: leolabs_7
 #
 ```
 
-You are now connected to the GPON.
+You are now connected to the GPON. If the connection closes immediately, the GPON
+still remembers an interrupted session, and it only accepts one: unplug it for 10
+seconds, plug it back in, and wait 2 minutes.
 
 ## STEP 7: Get the required information from the Livebox
 
