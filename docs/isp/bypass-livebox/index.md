@@ -339,7 +339,10 @@ GO-BOX also displays IPv6 settings: leave them for STEP 11.
 
 Apply your changes.
 
-You should get something like this:
+Then open the settings of port 10 itself (UniFi Devices -> your UDM -> port 10),
+and check that its speed is `Auto`.
+
+You should get something like this for the Internet settings:
 
 <figure markdown>
   [![Step 9.2](screenshots/9.2.png){: style="width:400px"}](screenshots/9.2.png)
@@ -360,6 +363,11 @@ You should get something like this:
 !!! warning
     If you get a private IP such as `172.16.152.14`, something is misconfigured.
     Check all the steps and try again.
+
+!!! warning "Port 10 is green, but there is no IP address?"
+    Set the speed of port 10 to `Auto`. With `GbE`, UniFi turns off the
+    auto-negotiation: the port looks fine, but the UDM receives nothing from the
+    GPON. The address should arrive in less than a minute after the change.
 
 Once everything works, set the port profile of your computer back to its
 usual network, and delete the `CONF LEOX` network.
